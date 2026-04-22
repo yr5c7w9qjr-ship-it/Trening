@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Treningsprogram</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2333;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f2f8;
+    --text2: #8891aa;
+    --text3: #4d5568;
+    --accent: #6366f1;
+    --accent-bg: rgba(99,102,241,0.12);
+    --green: #10b981;
+    --green-bg: rgba(16,185,129,0.12);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.12);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+  .streak-pill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid rgba(245,158,11,0.2);
+  }
+
+  /* TAB BAR */
+  .tab-bar {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    padding: 0 18px;
+    gap: 2px;
+  }
+  .tab {
+    flex: 1;
+    max-width: 120px;
+    padding: 12px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+  .view { display: none; flex-direction: column; gap: 12px; }
+  .view.active { display: flex; }
+
+  /* WEEK STRIP */
+  .week-strip {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 12px 8px;
+    display: flex;
+    gap: 2px;
+  }
+  .day-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    padding: 5px 2px;
+    border-radius: var(--radius-sm);
+    transition: background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-col:active { background: var(--surface2); }
+  .day-lbl { font-size: 10px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .day-col.today .day-lbl { color: var(--text2); }
+  .day-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500;
+    color: var(--text2);
+    background: var(--surface2);
+    transition: all 0.15s;
+  }
+  .day-col.sel .day-dot { background: var(--accent); color: #fff; }
+  .day-col.done:not(.sel) .day-dot { background: var(--green-bg); color: var(--green); }
+  .day-col.done.sel .day-dot { background: var(--accent); color: #fff; }
+
+  /* SESSION CARD */
+  .session-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .session-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .session-type-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 4px;
+  }
+  .session-name { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+  .prog-row { display: flex; align-items: center; gap: 9px; margin-top: 12px; }
+  .prog-track { flex: 1; height: 3px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+  .prog-pct { font-size: 12px; font-weight: 500; min-width: 30px; text-align: right; font-family: 'DM Mono', monospace; }
+  .reset-btn {
+    flex-shrink: 0;
+    font-size: 11px; color: var(--text3);
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 7px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.15s;
+  }
+  .reset-btn:hover { color: var(--text2); }
+
+  /* EXERCISE LIST */
+  .ex-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .ex-item:last-child { border-bottom: none; }
+  .chk {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chk.on { background: var(--accent); border-color: var(--accent); }
+  .chk-mark {
+    width: 10px; height: 7px;
+    border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translate(1px,-1px);
+    display: none;
+  }
+  .chk.on .chk-mark { display: block; }
+  .ex-info { flex: 1; min-width: 0; cursor: pointer; }
+  .ex-name {
+    font-size: 14px; color: var(--text); line-height: 1.35;
+    transition: color 0.15s;
+    word-break: break-word;
+  }
+  .ex-name.done { color: var(--text3); text-decoration: line-through; }
+  .warmup-tag { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+  .ex-sets {
+    font-size: 12px; font-weight: 500;
+    padding: 3px 9px; border-radius: 6px;
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+  }
+  .edit-btn {
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text3);
+    width: 30px; height: 30px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .edit-btn:hover { border-color: var(--border2); color: var(--text2); }
+
+  /* EDIT ROW */
+  .edit-row {
+    padding: 13px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .edit-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    margin-bottom: 8px;
+    transition: border-color 0.15s;
+  }
+  .edit-input:focus { border-color: var(--accent); }
+  .edit-actions { display: flex; gap: 8px; }
+  .btn-save {
+    flex: 1; background: var(--accent); border: none;
+    border-radius: var(--radius-sm); color: #fff;
+    padding: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .btn-save:hover { opacity: 0.88; }
+  .btn-cancel {
+    flex: 1; background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text2);
+    padding: 8px; cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ADD EXERCISE */
+  .add-ex-btn {
+    margin: 8px 16px 12px;
+    background: transparent;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text3);
+    padding: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    width: calc(100% - 32px);
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .add-ex-btn:hover { color: var(--text2); border-color: var(--border2); }
+
+  /* REST CARD */
+  .rest-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 44px 20px;
+    text-align: center;
+  }
+  .rest-icon { font-size: 36px; margin-bottom: 12px; }
+  .rest-title { font-size: 18px; font-weight: 500; }
+  .rest-sub { font-size: 13px; color: var(--text2); margin-top: 6px; }
+
+  /* DONE BANNER */
+  .done-banner {
+    background: var(--green-bg);
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .done-text { font-size: 14px; font-weight: 500; color: var(--green); }
+  .done-sub { font-size: 12px; color: var(--green); opacity: 0.75; margin-top: 2px; }
+
+  /* CALENDAR */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 10px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 14px;
+  }
+  .stat-lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .stat-val { font-size: 24px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; letter-spacing: -1px; }
+  .stat-unit { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+  .cal-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .cal-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cal-month { font-size: 16px; font-weight: 600; }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-nav-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text2);
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .cal-nav-btn:hover { background: var(--surface2); }
+  .cal-grid { padding: 12px 12px 16px; }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 6px; }
+  .cal-wd { font-size: 10px; font-weight: 500; color: var(--text3); text-align: center; padding: 4px 0; text-transform: uppercase; }
+  .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.12s;
+    -webkit-tap-highlight-color: transparent;
+    border: 1px solid transparent;
+  }
+  .cal-day:not(.empty):not(.future):hover { background: var(--surface2); }
+  .cal-day.today { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+  .cal-day.trained { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+  .cal-day.trained.today { background: var(--accent); color: #fff; border-color: transparent; }
+  .cal-day.empty, .cal-day.future { cursor: default; pointer-events: none; opacity: 0.25; }
+  .cal-hint { text-align: center; font-size: 12px; color: var(--text3); padding: 6px 0 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-title">Treningsprogram</div>
+    <div class="streak-pill" id="streak-badge">🔥 0 dager</div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('program')">Ukesplan</button>
+    <button class="tab" onclick="switchTab('calendar')">Kalender</button>
+  </div>
+  <div class="content">
+    <div class="view active" id="view-program"></div>
+    <div class="view" id="view-calendar"></div>
+  </div>
+</div>
+
+<script>
+const DAYS = ["Man","Tir","Ons","Tor","Fre","Lør","Søn"];
+const FULL = ["Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"];
+const MONTHS = ["Januar","Februar","Mars","April","Mai","Juni","Juli","August","September","Oktober","November","Desember"];
+const ACC = {
+  styrke:   { c:"#6366f1", bg:"rgba(99,102,241,0.12)" },
+  kondisjon:{ c:"#10b981", bg:"rgba(16,185,129,0.12)" },
+  hvile:    { c:"#8891aa", bg:"rgba(136,145,170,0.1)" }
+};
+
+const DEFAULT = [
+  {type:"styrke",label:"Styrke",duration:"60 min",exercises:[
+    {id:"m1",name:"Ro 500 m",sets:"",warmup:true},
+    {id:"m2",name:"Squat med kettlebell",sets:"4×12"},
+    {id:"m3",name:"Skulderpress",sets:"3×12"},
+    {id:"m4",name:"Markløft",sets:"4×10"},
+    {id:"m5",name:"Bent over row",sets:"4×10"},
+    {id:"m6",name:"Farmers walk",sets:"4×30m"},
+    {id:"m7",name:"Mageøvelser",sets:"3×20"},
+  ]},
+  {type:"kondisjon",label:"Kondisjon",duration:"45 min",exercises:[
+    {id:"t1",name:"Romaskin oppvarming",sets:"",warmup:true},
+    {id:"t2",name:"Rolig løpetur",sets:"30 min"},
+  ]},
+  {type:"hvile",label:"Hviledag",duration:"",exercises:[]},
+  {type:"styrke",label:"Styrke",duration:"55 min",exercises:[
+    {id:"to1",name:"Roing 500m",sets:"",warmup:true},
+    {id:"to2",name:"Skulderpress med stang",sets:"4×10"},
+    {id:"to3",name:"Sittende roing",sets:"4×12"},
+    {id:"to4",name:"Dumbbell row",sets:"4×10"},
+    {id:"to5",name:"Biceps curl",sets:"3×12"},
+    {id:"to6",name:"Triceps press",sets:"3×12"},
+  ]},
+  {type:"hvile",label:"Hviledag",duration:"",exercises:[]},
+  {type:"kondisjon",label:"Hyrox-spesifikk",duration:"70 min",exercises:[
+    {id:"l1",name:"Løpeoppvarming",sets:"15 min",warmup:true},
+    {id:"l2",name:"Romaskin intervall",sets:"2×1000m"},
+    {id:"l3",name:"Squat med dumbbell",sets:"3×12"},
+    {id:"l4",name:"Farmers carry",sets:"4×50m"},
+    {id:"l5",name:"Burpees broad jump",sets:"3×10"},
+  ]},
+  {type:"styrke",label:"Styrke",duration:"50 min",exercises:[
+    {id:"s1",name:"Ro 500m",sets:"",warmup:true},
+    {id:"s2",name:"Benkpress",sets:"3×8"},
+    {id:"s3",name:"Skråbenk",sets:"3×12"},
+    {id:"s4",name:"Flyes",sets:"3×12"},
+    {id:"s5",name:"Triceps",sets:"3×12"},
+    {id:"s6",name:"Mage",sets:"3×15"},
+  ]},
+];
+
+const jsDay = new Date().getDay();
+const todayIdx = jsDay === 0 ? 6 : jsDay - 1;
+
+let selDay = todayIdx;
+let activeTab = "program";
+let editingEx = null;
+let addingEx = false;
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+let program, checked, weekCompleted, trainedDates;
+
+function load() {
+  try {
+    program = JSON.parse(localStorage.getItem("tp_program")) || JSON.parse(JSON.stringify(DEFAULT));
+  } catch(e) { program = JSON.parse(JSON.stringify(DEFAULT)); }
+  try { checked = JSON.parse(localStorage.getItem("tp_checked")) || {}; } catch(e) { checked = {}; }
+  try { weekCompleted = JSON.parse(localStorage.getItem("tp_weekdone")) || {}; } catch(e) { weekCompleted = {}; }
+  try { trainedDates = JSON.parse(localStorage.getItem("tp_trained")) || {}; } catch(e) { trainedDates = {}; }
+}
+
+function save() {
+  localStorage.setItem("tp_program", JSON.stringify(program));
+  localStorage.setItem("tp_checked", JSON.stringify(checked));
+  localStorage.setItem("tp_weekdone", JSON.stringify(weekCompleted));
+  localStorage.setItem("tp_trained", JSON.stringify(trainedDates));
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function getStreak() {
+  const today = new Date(); let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const key = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if (trainedDates[key]) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function uid() { return Math.random().toString(36).slice(2,8); }
+
+function switchTab(t) {
+  activeTab = t;
+  document.querySelectorAll(".tab").forEach((el, i) => el.classList.toggle("active", ["program","calendar"][i] === t));
+  document.querySelectorAll(".view").forEach((el, i) => el.classList.toggle("active", ["program","calendar"][i] === t));
+  render();
+}
+
+function selectDay(i) { selDay = i; editingEx = null; addingEx = false; render(); }
+function startEdit(id) { editingEx = id; addingEx = false; render(); }
+function cancelEdit() { editingEx = null; render(); }
+
+function saveEdit(dayIdx, id) {
+  const nameEl = document.getElementById("en-"+id);
+  const setsEl = document.getElementById("es-"+id);
+  const ex = program[dayIdx].exercises.find(e => e.id === id);
+  if (ex && nameEl) {
+    const n = nameEl.value.trim(); if (n) ex.name = n;
+    if (setsEl) ex.sets = setsEl.value.trim();
+  }
+  editingEx = null; save(); render();
+}
+
+function deleteEx(dayIdx, id) {
+  if (!confirm("Slette denne øvelsen?")) return;
+  program[dayIdx].exercises = program[dayIdx].exercises.filter(e => e.id !== id);
+  delete checked[id];
+  editingEx = null; save(); render();
+}
+
+function toggleAddEx() { addingEx = !addingEx; editingEx = null; render(); }
+
+function saveNewEx(dayIdx) {
+  const nameEl = document.getElementById("new-ex-name");
+  const setsEl = document.getElementById("new-ex-sets");
+  const name = nameEl ? nameEl.value.trim() : "";
+  if (!name) return;
+  program[dayIdx].exercises.push({ id: uid(), name, sets: setsEl ? setsEl.value.trim() : "" });
+  addingEx = false; save(); render();
+}
+
+function toggleCheck(id, dayIdx) {
+  checked[id] = !checked[id];
+  const prog = program[dayIdx];
+  const ids = prog.exercises.map(e => e.id);
+  const allDone = ids.length > 0 && ids.every(i => checked[i]);
+  weekCompleted[dayIdx] = allDone;
+  if (allDone) trainedDates[todayKey()] = true;
+  save(); render();
+}
+
+function resetDay(dayIdx) {
+  program[dayIdx].exercises.forEach(ex => { delete checked[ex.id]; });
+  weekCompleted[dayIdx] = false;
+  save(); render();
+}
+
+function toggleDate(key) {
+  if (trainedDates[key]) delete trainedDates[key];
+  else trainedDates[key] = true;
+  save(); render();
+}
+
+function prevMonth() { if (calMonth === 0) { calMonth = 11; calYear--; } else calMonth--; renderCalendar(); }
+function nextMonth() { if (calMonth === 11) { calMonth = 0; calYear++; } else calMonth++; renderCalendar(); }
+
+function render() {
+  document.getElementById("streak-badge").textContent = "🔥 " + getStreak() + " dager";
+  if (activeTab === "program") renderProgram();
+  else renderCalendar();
+}
+
+function renderProgram() {
+  const el = document.getElementById("view-program");
+  const prog = program[selDay];
+  const acc = ACC[prog.type];
+  const ids = prog.exercises.map(e => e.id);
+  const doneCount = ids.filter(id => checked[id]).length;
+  const total = ids.length;
+  const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+  const isDone = weekCompleted[selDay];
+
+  let html = "";
+
+  // Week strip
+  html += `<div class="week-strip">`;
+  DAYS.forEach((d, i) => {
+    const p = program[i];
+    let cls = "day-col";
+    if (i === selDay) cls += " sel";
+    if (i === todayIdx) cls += " today";
+    if (weekCompleted[i]) cls += " done";
+    const dot = weekCompleted[i] && i !== selDay ? "✓" : d[0];
+    html += `<div class="${cls}" onclick="selectDay(${i})">
+      <span class="day-lbl">${d}</span>
+      <span class="day-dot">${dot}</span>
+    </div>`;
+  });
+  html += `</div>`;
+
+  if (prog.type === "hvile") {
+    html += `<div class="rest-card">
+      <div class="rest-icon">😴</div>
+      <div class="rest-title">${FULL[selDay]} – hviledag</div>
+      <div class="rest-sub">Restitusjon er en del av treningen.</div>
+    </div>`;
+  } else {
+    html += `<div class="session-card">
+      <div class="session-header">
+        <div>
+          <div class="session-type-label" style="color:${acc.c}">${prog.label}${prog.duration ? " · "+prog.duration : ""}</div>
+          <div class="session-name">${FULL[selDay]}</div>
+          <div class="prog-row">
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${acc.c}"></div></div>
+            <div class="prog-pct" style="color:${acc.c}">${pct}%</div>
+          </div>
+        </div>
+        ${doneCount > 0 ? `<button class="reset-btn" onclick="resetDay(${selDay})">Nullstill</button>` : ""}
+      </div>
+      <div id="ex-list">`;
+
+    prog.exercises.forEach(ex => {
+      const done = !!checked[ex.id];
+      if (editingEx === ex.id) {
+        html += `<div class="edit-row">
+          <input class="edit-input" id="en-${ex.id}" value="${ex.name.replace(/"/g,'&quot;')}" placeholder="Navn på øvelse" onkeydown="if(event.key==='Enter')saveEdit(${selDay},'${ex.id}')">
+          <input class="edit-input" id="es-${ex.id}" value="${(ex.sets||"").replace(/"/g,'&quot;')}" placeholder="Sett/reps (f.eks. 4×12)" style="margin-bottom:10px">
+          <div class="edit-actions">
+            <button class="btn-save" onclick="saveEdit(${selDay},'${ex.id}')">Lagre</button>
+            <button class="btn-cancel" onclick="cancelEdit()">Avbryt</button>
+            <button class="btn-cancel" onclick="deleteEx(${selDay},'${ex.id}')" style="color:#ef4444;border-color:rgba(239,68,68,0.3)">Slett</button>
+          </div>
+        </div>`;
+      } else {
+        html += `<div class="ex-item">
+          <div class="chk ${done?"on":""}" onclick="toggleCheck('${ex.id}',${selDay})"><div class="chk-mark"></div></div>
+          <div class="ex-info" onclick="toggleCheck('${ex.id}',${selDay})">
+            <div class="ex-name ${done?"done":""}">${ex.name}</div>
+            ${ex.warmup ? `<div class="warmup-tag">Oppvarming</div>` : ""}
+          </div>
+          ${ex.sets ? `<div class="ex-sets" style="color:${acc.c};background:${acc.bg}">${ex.sets}</div>` : ""}
+          <button class="edit-btn" onclick="startEdit('${ex.id}')">✏</button>
+        </div>`;
+      }
+    });
+
+    if (addingEx) {
+      html += `<div class="edit-row">
+        <input class="edit-input" id="new-ex-name" placeholder="Navn på øvelse" onkeydown="if(event.key==='Enter')saveNewEx(${selDay})" autofocus>
+        <input class="edit-input" id="new-ex-sets" placeholder="Sett/reps (f.eks. 4×12)" style="margin-bottom:10px">
+        <div class="edit-actions">
+          <button class="btn-save" onclick="saveNewEx(${selDay})">Legg til</button>
+          <button class="btn-cancel" onclick="toggleAddEx()">Avbryt</button>
+        </div>
+      </div>`;
+    }
+
+    html += `</div>
+      <button class="add-ex-btn" onclick="toggleAddEx()">+ Legg til øvelse</button>
+    </div>`;
+
+    if (isDone) {
+      html += `<div class="done-banner">
+        <span style="font-size:22px">🎉</span>
+        <div>
+          <div class="done-text">Dagens økt fullført!</div>
+          <div class="done-sub">Bra jobba!</div>
+        </div>
+      </div>`;
+    }
+  }
+
+  el.innerHTML = html;
+
+  if (addingEx) {
+    const inp = document.getElementById("new-ex-name");
+    if (inp) inp.focus();
+  }
+}
+
+function renderCalendar() {
+  const el = document.getElementById("view-calendar");
+  const today = new Date();
+  const todayStr = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+  const firstDay = new Date(calYear, calMonth, 1);
+  const totalDays = new Date(calYear, calMonth+1, 0).getDate();
+  const startWd = (firstDay.getDay() + 6) % 7;
+
+  const totalTrained = Object.keys(trainedDates).length;
+  const monthKey = calYear+"-"+String(calMonth+1).padStart(2,"0");
+  const thisMonth = Object.keys(trainedDates).filter(k => k.startsWith(monthKey)).length;
+  const streak = getStreak();
+  const weekNum = Math.max(1, Math.ceil((today - new Date(today.getFullYear(),0,1)) / 604800000));
+  const avg = totalTrained > 0 ? (totalTrained / weekNum).toFixed(1) : "0";
+
+  let cells = "";
+  for (let i = 0; i < startWd; i++) cells += `<div class="cal-day empty"></div>`;
+  for (let d = 1; d <= totalDays; d++) {
+    const key = calYear+"-"+String(calMonth+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const dateObj = new Date(calYear, calMonth, d);
+    const isTod = key === todayStr;
+    const isTrained = !!trainedDates[key];
+    const isFuture = dateObj > today && !isTod;
+    let cls = "cal-day";
+    if (isTod) cls += " today";
+    if (isTrained) cls += " trained";
+    if (isFuture) cls += " future";
+    cells += `<div class="${cls}" onclick="toggleDate('${key}')">${d}</div>`;
+  }
+
+  el.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-lbl">Streak</div><div class="stat-val">${streak}</div><div class="stat-unit">dager på rad</div></div>
+      <div class="stat-card"><div class="stat-lbl">Denne måneden</div><div class="stat-val">${thisMonth}</div><div class="stat-unit">økter registrert</div></div>
+      <div class="stat-card"><div class="stat-lbl">Totalt</div><div class="stat-val">${totalTrained}</div><div class="stat-unit">treningsdager</div></div>
+      <div class="stat-card"><div class="stat-lbl">Snitt</div><div class="stat-val">${avg}</div><div class="stat-unit">dager per uke</div></div>
+    </div>
+    <div class="cal-card">
+      <div class="cal-header">
+        <div class="cal-month">${MONTHS[calMonth]} ${calYear}</div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="prevMonth()">&#8249;</button>
+          <button class="cal-nav-btn" onclick="nextMonth()">&#8250;</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-weekdays">${["Ma","Ti","On","To","Fr","Lø","Sø"].map(d=>`<div class="cal-wd">${d}</div>`).join("")}</div>
+        <div class="cal-days">${cells}</div>
+      </div>
+    </div>
+    <div class="cal-hint">Trykk på en dag for å markere som trent</div>
+  `;
+}
+
+load();
+render();
+</script>
+</body>
+</html>
